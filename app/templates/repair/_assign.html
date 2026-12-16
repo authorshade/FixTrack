@@ -1,0 +1,17 @@
+{% if current_user.role in ['admin', 'reception'] and ticket.status in ['kabul_edildi', 'teshis_bekliyor'] %}
+<div class="card no-print">
+  <h3>Teknisyen Ata</h3>
+  <form method="post" action="{{ url_for('repair.assign', ticket_id=ticket.id) }}" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group">
+      <label for="technician_id">Teknisyen</label>
+      <select name="technician_id" id="technician_id">
+        {% for tech in technicians %}
+          <option value="{{ tech.id }}" {{ 'selected' if ticket.technician_id == tech.id else '' }}>{{ tech.full_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Ata</button>
+  </form>
+</div>
+{% endif %}

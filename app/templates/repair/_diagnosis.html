@@ -1,0 +1,53 @@
+{% set can_diag = ticket.status == 'teshis_bekliyor' and ticket.technician_id and (current_user.role == 'admin' or (current_user.role == 'technician' and ticket.technician_id == current_user.id)) %}
+{% if ticket.diagnosis %}
+<div class="card">
+  <h3>Teşhis ve Teklif</h3>
+  <p><strong>Bulgular:</strong> {{ ticket.diagnosis.findings }}</p>
+  <p><strong>Arıza türü:</strong> {{ ticket.diagnosis.fault_category or "-" }}</p>
+  <p><strong>Onarılabilir:</strong> {{ "Evet" if ticket.diagnosis.repairable else "Hayır" }}</p>
+  <p><strong>İşçilik:</strong> {{ "%.2f"|format(ticket.diagnosis.labor_cost) }} TL
+     (parça bedeli kullanım sonrası eklenir, KDV faturada hesaplanır)</p>
+  <p><strong>Müşteri onayı:</strong> {{ {"bekliyor": "Bekliyor", "onaylandi": "Onaylandı", "reddedildi": "Reddedildi"}[ticket.customer_approval] }}</p>
+</div>
+{% endif %}
+{% if ticket.status == 'musteri_onayi_bekliyor' and current_user.role in ['admin', 'reception'] %}
+<div class="card no-print">
+  <h3>Müşteri Kararı</h3>
+  <p class="hint">Müşteriye teklifi iletin ve kararını buraya kaydedin.</p>
+  <form method="post" action="{{ url_for('repair.set_approval', ticket_id=ticket.id) }}" class="row-actions">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" name="decision" value="onay" class="btn btn-primary">Müşteri Onayladı</button>
+    <button type="submit" name="decision" value="red" class="btn btn-danger" data-confirm="Teklif reddedildi olarak kaydedilsin mi?">Müşteri Reddetti</button>
+  </form>
+</div>
+{% endif %}
+{% if can_diag %}
+<div class="card no-print">
+  <h3>Teşhis Gir</h3>
+  <form method="post" action="{{ url_for('repair.save_diagnosis', ticket_id=ticket.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group">
+      <label for="findings">Bulgular</label>
+      <textarea name="findings" id="findings" required></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="fault_category">Arıza Türü</label>
+        <input type="text" name="fault_category" id="fault_category" maxlength="50">
+      </div>
+      <div class="form-group">
+        <label for="labor_cost">İşçilik (TL)</label>
+        <input type="number" name="labor_cost" id="labor_cost" min="0" step="0.01" value="0" required>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="repairable">Cihaz onarılabilir mi?</label>
+      <select name="repairable" id="repairable">
+        <option value="1">Evet, onarılabilir</option>
+        <option value="0">Hayır, onarılamaz</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Teşhisi Kaydet</button>
+  </form>
+</div>
+{% endif %}

@@ -1,0 +1,48 @@
+{% macro field(f) %}
+  <div class="form-group">
+    {{ f.label }}
+    {{ f() }}
+    {% for error in f.errors %}
+      <span class="field-error">{{ error }}</span>
+    {% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro status_badge(s) %}
+  {% set green = ('teslim_edildi', 'hazir') %}
+  {% set red = ('iptal', 'reddedildi', 'onarilamadi') %}
+  {% if s in green %}
+    {% set cls = 'badge-green' %}
+  {% elif s in red %}
+    {% set cls = 'badge-red' %}
+  {% elif s == 'onarimda' %}
+    {% set cls = 'badge-orange' %}
+  {% else %}
+    {% set cls = 'badge-gray' %}
+  {% endif %}
+  <span class="badge {{ cls }}">{{ STATUS_LABELS.get(s, s) }}</span>
+{% endmacro %}
+
+{% macro pager(p, endpoint) %}
+  {% if p.pages > 1 %}
+    <nav class="pagination">
+      {% if p.has_prev %}
+        <a href="{{ url_for(endpoint, page=p.prev_num, **kwargs) }}">&laquo;</a>
+      {% endif %}
+      {% for num in p.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+        {% if num %}
+          {% if num == p.page %}
+            <span class="current">{{ num }}</span>
+          {% else %}
+            <a href="{{ url_for(endpoint, page=num, **kwargs) }}">{{ num }}</a>
+          {% endif %}
+        {% else %}
+          <span>&hellip;</span>
+        {% endif %}
+      {% endfor %}
+      {% if p.has_next %}
+        <a href="{{ url_for(endpoint, page=p.next_num, **kwargs) }}">&raquo;</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% endmacro %}

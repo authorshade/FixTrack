@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pager %}
+{% block title %}Bildirimler - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">Bildirim Kayıtları</h1>
+<p class="hint">Bu sürümde gerçek SMS veya e-posta gönderilmez; müşteriye gidecek mesajlar burada kayıt olarak tutulur.</p>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Tarih</th><th>Kayıt</th><th>Müşteri</th><th>Kanal</th><th>Mesaj</th></tr></thead>
+    <tbody>
+      {% for n in pagination.items %}
+        <tr>
+          <td>{{ n.sent_at.strftime('%d.%m.%Y %H:%M') }}</td>
+          <td><a href="{{ url_for('tickets.ticket_detail', ticket_id=n.ticket_id) }}">{{ n.ticket_rel.code }}</a></td>
+          <td>{{ n.customer.full_name }}</td>
+          <td>{{ "SMS" if n.channel == "sms" else "E-posta" }}</td>
+          <td>{{ n.message }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty-state">Henüz bildirim yok.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ pager(pagination, 'notifications.list_notifications') }}
+{% endblock %}

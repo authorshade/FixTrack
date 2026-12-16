@@ -1,0 +1,10 @@
+[tool.ruff]
+line-length = 120
+exclude = [".venv", "venv", "instance"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "C4", "SIM", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/blueprints/*/__init__.py" = ["E402", "F401"]
+"app/models/__init__.py" = ["F401"]

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Raporlar - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">Raporlar</h1>
+<div class="toolbar">
+  <a class="btn btn-primary" href="{{ url_for('reports.export_csv', kind='tickets') }}">Servis Kayıtları (CSV)</a>
+  <a class="btn btn-primary" href="{{ url_for('reports.export_csv', kind='invoices') }}">Faturalar (CSV)</a>
+</div>
+<div class="card">
+  <h3>Teknisyen Performansı</h3>
+  <table class="table">
+    <thead><tr><th>Teknisyen</th><th>Toplam İş</th><th>Teslim Edilen</th><th>Açık İş</th></tr></thead>
+    <tbody>
+      {% for r in performance %}
+        <tr><td>{{ r.name }}</td><td>{{ r.total }}</td><td>{{ r.delivered }}</td><td>{{ r.open }}</td></tr>
+      {% else %}
+        <tr><td colspan="4" class="empty-state">Teknisyen yok.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="form-row">
+  <div class="card">
+    <h3>En Çok Servise Gelen Markalar</h3>
+    <table class="table">
+      <thead><tr><th>Marka</th><th>Kayıt</th></tr></thead>
+      <tbody>
+        {% for brand, count in brands %}<tr><td>{{ brand }}</td><td>{{ count }}</td></tr>
+        {% else %}<tr><td colspan="2" class="empty-state">Veri yok.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Kritik Stoktaki Parçalar</h3>
+    <table class="table">
+      <thead><tr><th>Parça</th><th>Stok</th><th>Asgari</th></tr></thead>
+      <tbody>
+        {% for p in low_parts %}<tr><td>{{ p.name }}</td><td>{{ p.stock_qty }}</td><td>{{ p.min_stock }}</td></tr>
+        {% else %}<tr><td colspan="3" class="empty-state">Kritik stok yok.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="card">
+  <h3>Geciken İşler</h3>
+  <table class="table">
+    <thead><tr><th>Kod</th><th>Müşteri</th><th>Durum</th><th>Tahmini Teslim</th></tr></thead>
+    <tbody>
+      {% for t in overdue %}
+        <tr><td><a href="{{ url_for('tickets.ticket_detail', ticket_id=t.id) }}">{{ t.code }}</a></td>
+          <td>{{ t.customer.full_name }}</td><td>{{ t.status_label }}</td>
+          <td>{{ t.estimated_delivery.strftime('%d.%m.%Y') }}</td></tr>
+      {% else %}
+        <tr><td colspan="4" class="empty-state">Geciken iş yok.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

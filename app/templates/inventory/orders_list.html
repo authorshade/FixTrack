@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pager %}
+{% block title %}Parça Siparişleri - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">Parça Siparişleri</h1>
+<div class="toolbar">
+  <a href="{{ url_for('inventory.new_order') }}" class="btn btn-primary">+ Yeni Sipariş</a>
+</div>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>No</th><th>Tedarikçi</th><th>Parça</th><th>Adet</th><th>Durum</th><th>Tarih</th><th></th></tr></thead>
+    <tbody>
+      {% for o in pagination.items %}
+        <tr>
+          <td>#{{ o.id }}</td><td>{{ o.supplier.name }}</td><td>{{ o.part.name }}</td><td>{{ o.qty }}</td>
+          <td>
+            {% if o.status == 'siparis_verildi' %}<span class="badge badge-orange">Sipariş Verildi</span>
+            {% elif o.status == 'teslim_alindi' %}<span class="badge badge-green">Teslim Alındı</span>
+            {% else %}<span class="badge badge-gray">İptal</span>{% endif %}
+          </td>
+          <td>{{ o.ordered_at.strftime('%d.%m.%Y') }}</td>
+          <td>
+            {% if o.status == 'siparis_verildi' %}
+              <div class="row-actions">
+                <form method="post" action="{{ url_for('inventory.receive_order', order_id=o.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-primary btn-sm">Teslim Al</button>
+                </form>
+                <form method="post" action="{{ url_for('inventory.cancel_order', order_id=o.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-outline btn-sm" data-confirm="Sipariş iptal edilsin mi?">İptal</button>
+                </form>
+              </div>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="empty-state">Sipariş yok.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ pager(pagination, 'inventory.list_orders') }}
+{% endblock %}

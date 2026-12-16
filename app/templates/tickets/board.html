@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Pano - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">Servis Panosu</h1>
+<div class="board">
+  {% for status, tickets in columns.items() %}
+    <div class="board-col">
+      <h3>{{ STATUS_LABELS[status] }} ({{ tickets|length }})</h3>
+      {% for t in tickets %}
+        <div class="board-card">
+          <a class="bc-code" href="{{ url_for('tickets.ticket_detail', ticket_id=t.id) }}">{{ t.code }}</a>
+          {% if t.priority == 'acil' %}<span class="badge badge-red">Acil</span>{% endif %}
+          {% if t.is_overdue %}<span class="badge badge-red">Gecikmiş</span>{% endif %}
+          <div>{{ t.device.brand or "" }} {{ t.device.model or "" }}</div>
+          <div class="bc-meta">{{ t.customer.full_name }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

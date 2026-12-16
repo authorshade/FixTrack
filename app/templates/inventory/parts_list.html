@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pager %}
+{% block title %}Parça ve Stok - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">Parça ve Stok</h1>
+<div class="toolbar">
+  <form method="get" class="search-form">
+    <input type="text" name="q" value="{{ q }}" placeholder="Ad veya stok kodu ara...">
+    <label class="check"><input type="checkbox" name="low" value="1" {{ 'checked' if low else '' }}> Yalnızca kritik stok</label>
+    <button type="submit" class="btn btn-outline">Filtrele</button>
+  </form>
+  {% if current_user.role in ['admin', 'warehouse'] %}
+    <a href="{{ url_for('inventory.new_part') }}" class="btn btn-primary">+ Yeni Parça</a>
+    <a href="{{ url_for('inventory.list_suppliers') }}" class="btn btn-outline">Tedarikçiler</a>
+  {% endif %}
+</div>
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>Kod</th><th>Parça</th><th>Satış</th><th>Stok</th><th>Tedarikçi</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for p in pagination.items %}
+        <tr>
+          <td>{{ p.sku }}</td>
+          <td>{{ p.name }} {% if not p.is_active %}<span class="badge badge-gray">Pasif</span>{% endif %}</td>
+          <td>{{ "%.2f"|format(p.sale_price) }} TL</td>
+          <td>{{ p.stock_qty }} / min {{ p.min_stock }}
+            {% if p.is_low %}<span class="badge badge-red">Kritik</span>{% endif %}</td>
+          <td>{{ p.supplier.name if p.supplier else "-" }}</td>
+          <td>
+            {% if current_user.role in ['admin', 'warehouse'] %}
+              <div class="row-actions">
+                <a class="btn btn-outline btn-sm" href="{{ url_for('inventory.edit_part', part_id=p.id) }}">Düzenle</a>
+                {% if p.is_low %}<a class="btn btn-primary btn-sm" href="{{ url_for('inventory.new_order', part_id=p.id) }}">Sipariş Ver</a>{% endif %}
+              </div>
+            {% endif %}
+          </td>
+        </tr>
+        {% if current_user.role in ['admin', 'warehouse'] %}
+        <tr>
+          <td colspan="6">
+            <form method="post" action="{{ url_for('inventory.adjust_stock', part_id=p.id) }}" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="form-group">
+                <select name="mode" aria-label="İşlem">
+                  <option value="add">Stoğa ekle (+)</option>
+                  <option value="set">Sayım sonucu (yeni toplam)</option>
+                </select>
+              </div>
+              <div class="form-group"><input type="number" name="qty" min="0" placeholder="Adet" required aria-label="Adet"></div>
+              <div class="form-group"><input type="text" name="note" placeholder="Not" maxlength="200" aria-label="Not"></div>
+              <button type="submit" class="btn btn-outline btn-sm">Uygula</button>
+            </form>
+          </td>
+        </tr>
+        {% endif %}
+      {% else %}
+        <tr><td colspan="6" class="empty-state">Parça bulunamadı.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ pager(pagination, 'inventory.list_parts', q=q, low='1' if low else None) }}
+{% endblock %}

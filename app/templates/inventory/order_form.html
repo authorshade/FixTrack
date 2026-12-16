@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Yeni Sipariş - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">Yeni Parça Siparişi</h1>
+<div class="card">
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ field(form.supplier_id) }}
+    {{ field(form.part_id) }}
+    {{ field(form.qty) }}
+    <button type="submit" class="btn btn-primary">Siparişi Ver</button>
+    <a href="{{ url_for('inventory.list_orders') }}" class="btn btn-outline">Vazgeç</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Servis Fişi {{ ticket.code }}{% endblock %}
+{% block content %}
+<div class="print-sheet">
+  <h1 class="page-title">FixTrack - Servis Fişi</h1>
+  <p class="receipt-code">{{ ticket.code }}</p>
+  <table class="table">
+    <tr><th>Tarih</th><td>{{ ticket.created_at.strftime('%d.%m.%Y %H:%M') }}</td></tr>
+    <tr><th>Müşteri</th><td>{{ ticket.customer.full_name }} - {{ ticket.customer.phone or "-" }}</td></tr>
+    <tr><th>Cihaz</th><td>{{ DEVICE_LABELS.get(ticket.device.type, ticket.device.type) }} {{ ticket.device.brand or "" }} {{ ticket.device.model or "" }}</td></tr>
+    <tr><th>Seri No</th><td>{{ ticket.device.serial_no or "-" }}</td></tr>
+    <tr><th>Şikayet</th><td>{{ ticket.complaint }}</td></tr>
+    <tr><th>Aksesuarlar</th><td>{{ ticket.accessories or "-" }}</td></tr>
+    <tr><th>Tahmini Teslim</th><td>{{ ticket.estimated_delivery.strftime('%d.%m.%Y') if ticket.estimated_delivery else "-" }}</td></tr>
+  </table>
+  <p class="hint">Durum sorgulamak için servis kodunuzu ve telefonunuzun son 4 hanesini kullanın.</p>
+  <div class="signature-row">
+    <div class="signature">Teslim Eden (Müşteri)</div>
+    <div class="signature">Teslim Alan (Servis)</div>
+  </div>
+  <div class="toolbar no-print">
+    <button type="button" class="btn btn-primary" data-print>Yazdır</button>
+    <a class="btn btn-outline" href="{{ url_for('tickets.ticket_detail', ticket_id=ticket.id) }}">Geri</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ title }} - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ title }}</h1>
+<div class="card">
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="form-row">{{ field(form.name) }}{{ field(form.phone) }}</div>
+    {{ field(form.email) }}
+    {{ field(form.address) }}
+    <div class="form-group check">{{ form.is_active() }} {{ form.is_active.label }}</div>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a href="{{ url_for('inventory.list_suppliers') }}" class="btn btn-outline">Vazgeç</a>
+  </form>
+</div>
+{% endblock %}

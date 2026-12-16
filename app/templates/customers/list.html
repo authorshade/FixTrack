@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pager %}
+{% block title %}Müşteriler - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">Müşteriler</h1>
+<div class="toolbar">
+  <form method="get" class="search-form">
+    <input type="text" name="q" value="{{ q }}" placeholder="Ad veya telefon ara...">
+    <button type="submit" class="btn btn-outline">Ara</button>
+  </form>
+  {% if current_user.role in ['admin', 'reception'] %}
+    <a href="{{ url_for('customers.new_customer') }}" class="btn btn-primary">+ Yeni Müşteri</a>
+  {% endif %}
+</div>
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Ad Soyad</th>
+        <th>Telefon</th>
+        <th>E-posta</th>
+        <th>Durum</th>
+        <th>İşlem</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in pagination.items %}
+        <tr>
+          <td><a href="{{ url_for('customers.customer_detail', customer_id=c.id) }}">{{ c.full_name }}</a></td>
+          <td>{{ c.phone or "-" }}</td>
+          <td>{{ c.email or "-" }}</td>
+          <td>
+            {% if c.is_active %}
+              <span class="badge badge-green">Aktif</span>
+            {% else %}
+              <span class="badge badge-gray">Pasif</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if current_user.role in ['admin', 'reception'] %}
+              <a href="{{ url_for('customers.edit_customer', customer_id=c.id) }}" class="btn btn-outline btn-sm">Düzenle</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty-state">Kayıt bulunamadı.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ pager(pagination, 'customers.list_customers', q=q) }}
+{% endblock %}

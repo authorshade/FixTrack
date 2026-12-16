@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}{{ customer.full_name }} - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ customer.full_name }}</h1>
+<div class="card">
+  <div class="form-row">
+    <p><strong>Telefon:</strong> {{ customer.phone or "-" }}</p>
+    <p><strong>E-posta:</strong> {{ customer.email or "-" }}</p>
+  </div>
+  <p><strong>Adres:</strong> {{ customer.address or "-" }}</p>
+  {% if customer.notes %}<p><strong>Notlar:</strong> {{ customer.notes }}</p>{% endif %}
+  {% if current_user.role in ['admin', 'reception'] %}
+    <a href="{{ url_for('customers.edit_customer', customer_id=customer.id) }}" class="btn btn-outline btn-sm">Düzenle</a>
+  {% endif %}
+</div>
+
+<h2 class="page-title">Cihazlar</h2>
+{% if current_user.role in ['admin', 'reception'] %}
+  <div class="toolbar">
+    <a href="{{ url_for('devices.new_device', customer_id=customer.id) }}" class="btn btn-primary">+ Cihaz Ekle</a>
+  </div>
+{% endif %}
+<div class="card-grid">
+  {% for d in devices %}
+    <div class="card">
+      <h3>{{ d.brand or "Bilinmeyen Marka" }} {{ d.model or "" }}</h3>
+      <p><strong>Tip:</strong> {{ DEVICE_LABELS.get(d.type, d.type) }}</p>
+      <p><strong>Seri No:</strong> {{ d.serial_no or "-" }}</p>
+      <p><strong>Renk:</strong> {{ d.color or "-" }}</p>
+      {% if current_user.role in ['admin', 'reception'] %}
+        <a href="{{ url_for('devices.edit_device', device_id=d.id) }}" class="btn btn-outline btn-sm">Düzenle</a>
+      {% endif %}
+    </div>
+  {% else %}
+    <div class="card empty-state">Bu müşteriye ait cihaz kaydı yok.</div>
+  {% endfor %}
+</div>
+
+<h2 class="page-title">Servis Geçmişi</h2>
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Kod</th>
+        <th>Cihaz</th>
+        <th>Durum</th>
+        <th>Tarih</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tickets %}
+        <tr>
+          <td>{{ t.code }}</td>
+          <td>{{ t.device.brand or "" }} {{ t.device.model or "" }}</td>
+          <td>{{ status_badge(t.status) }}</td>
+          <td>{{ t.created_at.strftime('%d.%m.%Y') if t.created_at else "-" }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="empty-state">Servis kaydı bulunamadı.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

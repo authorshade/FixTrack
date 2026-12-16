@@ -1,0 +1,26 @@
+{% if current_user.role in ['admin', 'reception'] %}
+{% set invoice = ticket.invoice %}
+{% set back_to_ticket = true %}
+{% if invoice or ticket.status in ['hazir', 'reddedildi', 'onarilamadi'] %}
+<div class="card no-print">
+  <h3>Fatura ve Teslim</h3>
+  {% if not invoice %}
+    <p class="hint">İşlemler tamamsa faturayı kesin. Tutar işçilik, parça ve KDV'den otomatik hesaplanır.</p>
+    <form method="post" action="{{ url_for('billing.create_invoice', ticket_id=ticket.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-primary">Fatura Kes</button>
+    </form>
+  {% else %}
+    <p><a href="{{ url_for('billing.invoice_detail', invoice_id=invoice.id) }}">{{ invoice.invoice_no }}</a>
+      - {{ "%.2f"|format(invoice.grand_total) }} TL ({{ INVOICE_STATUS_LABELS[invoice.status] }}, kalan {{ "%.2f"|format(invoice.balance) }} TL)</p>
+    {% include "billing/_payment_form.html" %}
+    {% if invoice.status == 'odendi' and ticket.status != 'teslim_edildi' %}
+      <form method="post" action="{{ url_for('billing.deliver', ticket_id=ticket.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary" data-confirm="Cihaz müşteriye teslim edilsin mi?">Cihazı Teslim Et</button>
+      </form>
+    {% endif %}
+  {% endif %}
+</div>
+{% endif %}
+{% endif %}

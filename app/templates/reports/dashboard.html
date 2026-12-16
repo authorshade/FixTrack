@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Panel - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">Panel</h1>
+<p class="hint">Hoş geldiniz, {{ current_user.full_name }}.</p>
+<div class="card-grid">
+  <div class="card"><div class="kpi">{{ kpi.open }}</div><div class="kpi-label">Açık servis kaydı</div></div>
+  <div class="card"><div class="kpi">{{ kpi.ready }}</div><div class="kpi-label">Teslim bekleyen (hazır)</div></div>
+  <div class="card {{ 'kpi-warn' if kpi.overdue else '' }}"><div class="kpi">{{ kpi.overdue }}</div><div class="kpi-label">Geciken kayıt</div></div>
+  {% if kpi.low_stock is not none %}
+    <div class="card {{ 'kpi-warn' if kpi.low_stock else '' }}"><div class="kpi">{{ kpi.low_stock }}</div><div class="kpi-label">Kritik stoktaki parça</div></div>
+  {% endif %}
+  {% if kpi.pending_orders is not none %}
+    <div class="card"><div class="kpi">{{ kpi.pending_orders }}</div><div class="kpi-label">Bekleyen sipariş</div></div>
+  {% endif %}
+  {% if kpi.today_income is not none %}
+    <div class="card"><div class="kpi">{{ "%.2f"|format(kpi.today_income) }} TL</div><div class="kpi-label">Bugünkü tahsilat</div></div>
+  {% endif %}
+</div>
+<div class="form-row">
+  <div class="card">
+    <h3>Durum Dağılımı</h3>
+    {% if status_data.values %}
+      <div class="chart-box"><canvas id="statusChart"></canvas></div>
+    {% else %}<p class="empty-state">Henüz servis kaydı yok.</p>{% endif %}
+  </div>
+  {% if revenue_data %}
+  <div class="card">
+    <h3>Aylık Tahsilat (TL)</h3>
+    <div class="chart-box"><canvas id="revenueChart"></canvas></div>
+  </div>
+  {% endif %}
+</div>
+<script type="application/json" id="chart-data">{{ {"status": status_data, "revenue": revenue_data}|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

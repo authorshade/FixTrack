@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+
+{% block title %}Giriş - FixTrack{% endblock %}
+
+{% block content %}
+<div class="login-wrap">
+<div class="login-box card">
+  <h1>FixTrack</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ field(form.username) }}
+    {{ field(form.password) }}
+    <button type="submit" class="btn btn-primary">Giriş Yap</button>
+  </form>
+</div>
+</div>
+{% endblock %}

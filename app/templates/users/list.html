@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Kullanıcılar - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">Kullanıcılar</h1>
+<div class="toolbar">
+  <a href="{{ url_for('users.new_user') }}" class="btn btn-primary">+ Yeni Kullanıcı</a>
+</div>
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Kullanıcı Adı</th>
+        <th>Ad Soyad</th>
+        <th>E-posta</th>
+        <th>Rol</th>
+        <th>Durum</th>
+        <th>İşlem</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+        <tr>
+          <td>{{ u.username }}</td>
+          <td>{{ u.full_name }}</td>
+          <td>{{ u.email or "-" }}</td>
+          <td><span class="badge badge-dark">{{ ROLE_LABELS.get(u.role, u.role) }}</span></td>
+          <td>
+            {% if u.is_active %}
+              <span class="badge badge-green">Aktif</span>
+            {% else %}
+              <span class="badge badge-gray">Pasif</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('users.edit_user', user_id=u.id) }}" class="btn btn-outline btn-sm">Düzenle</a>
+            <form method="post" action="{{ url_for('users.toggle_user', user_id=u.id) }}" class="plain-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              {% if u.is_active %}
+                <button type="submit" class="btn btn-danger btn-sm">Pasifle</button>
+              {% else %}
+                <button type="submit" class="btn btn-outline btn-sm">Aktifle</button>
+              {% endif %}
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="empty-state">Kayıt bulunamadı.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

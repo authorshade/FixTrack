@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ invoice.invoice_no }} - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ invoice.invoice_no }}
+  <span class="badge {{ 'badge-green' if invoice.status == 'odendi' else 'badge-red' }}">{{ INVOICE_STATUS_LABELS[invoice.status] }}</span></h1>
+<div class="toolbar">
+  <a class="btn btn-primary btn-sm" href="{{ url_for('billing.invoice_print', invoice_id=invoice.id) }}">Yazdırılabilir Fatura</a>
+  <a class="btn btn-outline btn-sm" href="{{ url_for('tickets.ticket_detail', ticket_id=invoice.ticket_id) }}">Servis Kaydı</a>
+</div>
+<div class="card">
+  <p><strong>Müşteri:</strong> {{ invoice.ticket_rel.customer.full_name }}</p>
+  <p><strong>Servis kaydı:</strong> {{ invoice.ticket_rel.code }}</p>
+  {% include "billing/_totals.html" %}
+</div>
+<div class="card">
+  <h3>Ödemeler</h3>
+  <table class="table">
+    <thead><tr><th>Tarih</th><th>Yöntem</th><th>Tutar</th><th>Alan</th></tr></thead>
+    <tbody>
+      {% for p in invoice.payments %}
+        <tr><td>{{ p.paid_at.strftime('%d.%m.%Y %H:%M') }}</td><td>{{ p.method|capitalize }}</td>
+          <td>{{ "%.2f"|format(p.amount) }} TL</td><td>{{ p.user.full_name }}</td></tr>
+      {% else %}
+        <tr><td colspan="4" class="empty-state">Henüz ödeme yok.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p><strong>Kalan:</strong> {{ "%.2f"|format(invoice.balance) }} TL</p>
+  {% include "billing/_payment_form.html" %}
+</div>
+{% endblock %}

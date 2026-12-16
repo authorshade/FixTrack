@@ -1,0 +1,21 @@
+{% set can_set = current_user.role in ['admin', 'reception'] or (current_user.role == 'technician' and ticket.technician_id == current_user.id) %}
+{% if can_set and transitions %}
+<div class="card no-print">
+  <h3>Durumu Güncelle</h3>
+  <form method="post" action="{{ url_for('repair.change_ticket_status', ticket_id=ticket.id) }}" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group">
+      <label for="to_status">Yeni Durum</label>
+      <select name="to_status" id="to_status" required>
+        <option value="" selected disabled>Durum seçin</option>
+        {% for s in transitions %}<option value="{{ s }}">{{ STATUS_LABELS[s] }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="note">Not (isteğe bağlı)</label>
+      <input type="text" name="note" id="note" maxlength="300">
+    </div>
+    <button type="submit" class="btn btn-primary">Güncelle</button>
+  </form>
+</div>
+{% endif %}

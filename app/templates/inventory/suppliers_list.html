@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Tedarikçiler - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">Tedarikçiler</h1>
+<div class="toolbar">
+  <a href="{{ url_for('inventory.new_supplier') }}" class="btn btn-primary">+ Yeni Tedarikçi</a>
+  <a href="{{ url_for('inventory.list_parts') }}" class="btn btn-outline">Parçalar</a>
+</div>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Firma</th><th>Telefon</th><th>E-posta</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+      {% for s in suppliers %}
+        <tr>
+          <td>{{ s.name }}</td><td>{{ s.phone or "-" }}</td><td>{{ s.email or "-" }}</td>
+          <td>{% if s.is_active %}<span class="badge badge-green">Aktif</span>{% else %}<span class="badge badge-gray">Pasif</span>{% endif %}</td>
+          <td><a class="btn btn-outline btn-sm" href="{{ url_for('inventory.edit_supplier', supplier_id=s.id) }}">Düzenle</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty-state">Tedarikçi yok.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

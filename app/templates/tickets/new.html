@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Yeni Kayıt - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">Yeni Servis Kaydı</h1>
+<p><a href="{{ url_for('tickets.new_ticket') }}">&larr; Müşteri değiştir</a></p>
+<div class="card">
+  <p><strong>Müşteri:</strong> {{ customer.full_name }} ({{ customer.phone or "-" }})</p>
+</div>
+{% if not has_devices %}
+  <div class="card empty-state">
+    Bu müşterinin kayıtlı cihazı yok.
+    <a class="btn btn-primary" href="{{ url_for('devices.new_device', customer_id=customer.id) }}">Cihaz Ekle</a>
+  </div>
+{% else %}
+<div class="card">
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ field(form.device_id) }}
+    {{ field(form.complaint) }}
+    <div class="form-row">
+      {{ field(form.intake_condition) }}
+      {{ field(form.accessories) }}
+    </div>
+    <div class="form-row">
+      {{ field(form.priority) }}
+      {{ field(form.estimated_delivery) }}
+    </div>
+    {% if show_duplicate %}
+      <div class="form-group check">{{ form.confirm_duplicate() }} {{ form.confirm_duplicate.label }}</div>
+    {% endif %}
+    <button type="submit" class="btn btn-primary">Kaydı Aç</button>
+    <a href="{{ url_for('customers.customer_detail', customer_id=customer.id) }}" class="btn btn-outline">Vazgeç</a>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

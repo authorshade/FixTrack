@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ title }} - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ title }}</h1>
+<p><a href="{{ url_for('customers.customer_detail', customer_id=customer.id) }}">&larr; {{ customer.full_name }}</a></p>
+<div class="card">
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="form-row">
+      {{ field(form.type) }}
+      {{ field(form.brand) }}
+    </div>
+    <div class="form-row">
+      {{ field(form.model) }}
+      {{ field(form.serial_no) }}
+    </div>
+    <div class="form-row">
+      {{ field(form.color) }}
+    </div>
+    {{ field(form.notes) }}
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a href="{{ url_for('customers.customer_detail', customer_id=customer.id) }}" class="btn btn-outline">Vazgeç</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+.hint { color: #555; margin-bottom: 16px; }
+.check label { display: inline; font-weight: 400; }
+.check input { width: auto; }
+.inline-form { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.inline-form .form-group { margin-bottom: 0; flex: 1; min-width: 140px; }
+.search-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.search-form input[type="text"] { width: 260px; }
+.search-form select { width: auto; }
+.print-sheet { max-width: 720px; }
+.receipt-code { font-size: 28px; font-weight: 700; margin-bottom: 12px; }
+.signature-row { display: flex; gap: 40px; margin: 48px 0 24px; }
+.signature { flex: 1; border-top: 1px solid var(--black); padding-top: 6px; text-align: center; }
+.kpi { font-size: 32px; font-weight: 700; color: var(--black); }
+.kpi-label { color: #555; }
+.kpi-warn { border-left: 4px solid var(--orange); }
+.chart-box { position: relative; height: 280px; }
+.row-actions { display: flex; gap: 6px; }
+.row-actions form { display: inline; }
+.text-right { text-align: right; }
+.muted { color: #777; }
+.total-row td { font-weight: 700; }
+.card h3 + .hint { margin-top: -6px; }
+.kpi-small { font-size: 16px; font-weight: 700; }
+.note-item { border-bottom: 1px solid var(--border); padding: 8px 0; }
+.note-meta { color: #777; font-size: 12px; }
+
+/* Telefon: menü yatay kaydırılır, tablolar taşmaz */
+@media (max-width: 800px) {
+  .sidebar nav { display: flex; overflow-x: auto; }
+  .sidebar nav a { white-space: nowrap; border-bottom: none; padding: 10px 14px; }
+  .sidebar .brand { padding: 8px 14px; }
+  table { display: block; overflow-x: auto; }
+}
+
+.plain-form { display: inline; }
+.text-center { text-align: center; }
+.link-button {
+  background: none; border: none; padding: 0; font: inherit;
+  color: var(--orange); cursor: pointer;
+}
+
+/* Uzun kelimeler ve dar ekranlar yerleşimi bozmasın */
+.card, .table td, .timeline .tl-body, .note-item { overflow-wrap: anywhere; min-width: 0; }
+.card-grid { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+.card-grid > * { min-width: 0; }
+.chart-box canvas { max-width: 100%; }
+@media (max-width: 800px) {
+  .form-row { grid-template-columns: 1fr; }
+  .search-form input[type="text"] { width: 100%; }
+  .signature-row { flex-direction: column; gap: 24px; }
+}

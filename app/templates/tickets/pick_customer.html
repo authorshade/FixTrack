@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Yeni Kayıt - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">Yeni Servis Kaydı</h1>
+<p class="hint">Önce müşteriyi seçin. Müşteri yoksa yeni müşteri ekleyin.</p>
+<div class="toolbar">
+  <form method="get" class="search-form">
+    <input type="text" name="q" value="{{ q }}" placeholder="Ad veya telefon ara...">
+    <button type="submit" class="btn btn-outline">Ara</button>
+  </form>
+  <a href="{{ url_for('customers.new_customer') }}" class="btn btn-primary">+ Yeni Müşteri</a>
+</div>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Ad Soyad</th><th>Telefon</th><th></th></tr></thead>
+    <tbody>
+      {% for c in customers %}
+        <tr>
+          <td>{{ c.full_name }}</td>
+          <td>{{ c.phone or "-" }}</td>
+          <td><a class="btn btn-primary btn-sm" href="{{ url_for('tickets.new_ticket', customer_id=c.id) }}">Seç</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3" class="empty-state">Müşteri bulunamadı.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

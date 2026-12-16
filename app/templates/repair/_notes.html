@@ -1,0 +1,19 @@
+<div class="card">
+  <h3>Notlar</h3>
+  {% for n in ticket.notes %}
+    <div class="note-item">
+      <div class="note-meta">{{ n.created_at.strftime('%d.%m.%Y %H:%M') }} - {{ n.user.full_name }}</div>
+      <div>{{ n.body }}</div>
+    </div>
+  {% else %}
+    <p class="muted">Henüz not yok.</p>
+  {% endfor %}
+  <form method="post" action="{{ url_for('repair.add_note', ticket_id=ticket.id) }}" class="no-print">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group">
+      <label for="body">Yeni Not</label>
+      <textarea name="body" id="body" required maxlength="1000"></textarea>
+    </div>
+    <button type="submit" class="btn btn-outline">Not Ekle</button>
+  </form>
+</div>

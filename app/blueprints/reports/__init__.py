@@ -1,0 +1,8 @@
+from flask import Blueprint
+
+bp = Blueprint("reports", __name__, url_prefix="/reports")
+
+from app.blueprints.reports import (
+    routes_dashboard,
+    routes_reports,
+)

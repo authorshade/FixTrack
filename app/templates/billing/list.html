@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pager %}
+{% block title %}Faturalar - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">Faturalar</h1>
+<div class="toolbar">
+  <form method="get" class="search-form">
+    <select name="status">
+      <option value="">Tüm durumlar</option>
+      {% for key, label in INVOICE_STATUS_LABELS.items() %}
+        <option value="{{ key }}" {{ 'selected' if key == status else '' }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-outline">Filtrele</button>
+  </form>
+</div>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Fatura No</th><th>Servis Kaydı</th><th>Müşteri</th><th>Genel Toplam</th><th>Kalan</th><th>Durum</th><th>Tarih</th></tr></thead>
+    <tbody>
+      {% for inv in pagination.items %}
+        <tr>
+          <td><a href="{{ url_for('billing.invoice_detail', invoice_id=inv.id) }}">{{ inv.invoice_no }}</a></td>
+          <td><a href="{{ url_for('tickets.ticket_detail', ticket_id=inv.ticket_id) }}">{{ inv.ticket_rel.code }}</a></td>
+          <td>{{ inv.ticket_rel.customer.full_name }}</td>
+          <td>{{ "%.2f"|format(inv.grand_total) }} TL</td>
+          <td>{{ "%.2f"|format(inv.balance) }} TL</td>
+          <td>
+            {% if inv.status == 'odendi' %}<span class="badge badge-green">Ödendi</span>
+            {% elif inv.status == 'kismi' %}<span class="badge badge-orange">Kısmi</span>
+            {% else %}<span class="badge badge-red">Ödenmedi</span>{% endif %}
+          </td>
+          <td>{{ inv.issued_at.strftime('%d.%m.%Y') }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="empty-state">Fatura yok.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ pager(pagination, 'billing.list_invoices', status=status) }}
+{% endblock %}

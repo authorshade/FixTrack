@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Cihaz Durumu Sorgula - FixTrack{% endblock %}
+{% block content %}
+<div class="public-box">
+  <h1>Cihazım Ne Durumda?</h1>
+  <p class="hint">Servis fişinizdeki kodu ve telefon numaranızın son 4 hanesini girin.</p>
+  {% if message %}<div class="flash flash-error">{{ message }}</div>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group">
+      <label for="code">Servis Kodu</label>
+      <input type="text" name="code" id="code" placeholder="SRV-2027-00001" required maxlength="20">
+    </div>
+    <div class="form-group">
+      <label for="last4">Telefonun Son 4 Hanesi</label>
+      <input type="text" name="last4" id="last4" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Sorgula</button>
+  </form>
+</div>
+{% endblock %}

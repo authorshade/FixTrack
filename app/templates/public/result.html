@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}{{ ticket.code }} - FixTrack{% endblock %}
+{% block content %}
+<div class="public-box">
+  <h1>{{ ticket.code }}</h1>
+  <p><strong>Cihaz:</strong> {{ ticket.device.brand or "" }} {{ ticket.device.model or "" }}</p>
+  <p><strong>Durum:</strong> {{ status_badge(ticket.status) }}</p>
+  <p><strong>Son güncelleme:</strong> {{ ticket.updated_at.strftime('%d.%m.%Y %H:%M') }}</p>
+  <p><strong>Tahmini teslim:</strong> {{ ticket.estimated_delivery.strftime('%d.%m.%Y') if ticket.estimated_delivery else "Belirlenmedi" }}</p>
+  <a class="btn btn-outline" href="{{ url_for('public.lookup') }}">Yeni Sorgu</a>
+</div>
+{% endblock %}

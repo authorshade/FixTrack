@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Fatura {{ invoice.invoice_no }}{% endblock %}
+{% block content %}
+{% set ticket = invoice.ticket_rel %}
+<div class="print-sheet">
+  <h1 class="page-title">FixTrack - Fatura</h1>
+  <p class="receipt-code">{{ invoice.invoice_no }}</p>
+  <p><strong>Tarih:</strong> {{ invoice.issued_at.strftime('%d.%m.%Y') }}</p>
+  <p><strong>Müşteri:</strong> {{ ticket.customer.full_name }} - {{ ticket.customer.phone or "-" }}</p>
+  <p><strong>Cihaz:</strong> {{ ticket.device.brand or "" }} {{ ticket.device.model or "" }} ({{ ticket.code }})</p>
+  {% if ticket.parts %}
+  <table class="table">
+    <thead><tr><th>Parça</th><th>Adet</th><th>Birim</th><th>Tutar</th></tr></thead>
+    <tbody>
+      {% for l in ticket.parts %}
+        <tr><td>{{ l.part.name }}</td><td>{{ l.qty }}</td><td>{{ "%.2f"|format(l.unit_price) }} TL</td><td>{{ "%.2f"|format(l.line_total) }} TL</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% include "billing/_totals.html" %}
+  {% if ticket.warranty_until %}<p><strong>Garanti bitişi:</strong> {{ ticket.warranty_until.strftime('%d.%m.%Y') }}</p>{% endif %}
+  <div class="toolbar no-print">
+    <button type="button" class="btn btn-primary" data-print>Yazdır</button>
+    <a class="btn btn-outline" href="{{ url_for('billing.invoice_detail', invoice_id=invoice.id) }}">Geri</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+# Sanal ortam
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Test ve araç önbellekleri
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Yerel veri ve gizli bilgiler
+instance/
+*.db
+*.sqlite3
+*.log
+.env
+*.key
+
+# Editör ve işletim sistemi
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

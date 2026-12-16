@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ title }} - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ title }}</h1>
+<div class="card">
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="form-row">{{ field(form.sku) }}{{ field(form.name) }}</div>
+    <div class="form-row">{{ field(form.category) }}{{ field(form.supplier_id) }}</div>
+    <div class="form-row">{{ field(form.unit_cost) }}{{ field(form.sale_price) }}</div>
+    <div class="form-row">
+      {% if not editing %}{{ field(form.stock_qty) }}{% endif %}
+      {{ field(form.min_stock) }}
+    </div>
+    <div class="form-group check">{{ form.is_active() }} {{ form.is_active.label }}</div>
+    {% if editing %}<p class="hint">Stok miktarını parça listesindeki "Uygula" satırından değiştirin; böylece hareket kaydı tutulur.</p>{% endif %}
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a href="{{ url_for('inventory.list_parts') }}" class="btn btn-outline">Vazgeç</a>
+  </form>
+</div>
+{% endblock %}

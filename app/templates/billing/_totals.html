@@ -1,0 +1,7 @@
+<table class="table">
+  <tr><td>İşçilik</td><td class="text-right">{{ "%.2f"|format(invoice.labor_total) }} TL</td></tr>
+  <tr><td>Parça</td><td class="text-right">{{ "%.2f"|format(invoice.parts_total) }} TL</td></tr>
+  <tr><td>Ara toplam</td><td class="text-right">{{ "%.2f"|format(invoice.subtotal) }} TL</td></tr>
+  <tr><td>KDV (%{{ (VAT_RATE * 100)|int }})</td><td class="text-right">{{ "%.2f"|format(invoice.vat_amount) }} TL</td></tr>
+  <tr class="total-row"><td>Genel toplam</td><td class="text-right">{{ "%.2f"|format(invoice.grand_total) }} TL</td></tr>
+</table>

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}{{ ticket.code }} - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ ticket.code }} {{ status_badge(ticket.status) }}
+  {% if ticket.is_overdue %}<span class="badge badge-red">Gecikmiş</span>{% endif %}</h1>
+<div class="toolbar no-print">
+  {% if current_user.role in ['admin', 'reception'] %}
+    <a class="btn btn-outline btn-sm" href="{{ url_for('tickets.ticket_receipt', ticket_id=ticket.id) }}">Servis Fişi</a>
+  {% endif %}
+</div>
+<div class="card">
+  <div class="form-row">
+    <p><strong>Müşteri:</strong>
+      <a href="{{ url_for('customers.customer_detail', customer_id=ticket.customer.id) }}">{{ ticket.customer.full_name }}</a>
+      ({{ ticket.customer.phone or "-" }})</p>
+    <p><strong>Cihaz:</strong> {{ ticket.device.brand or "" }} {{ ticket.device.model or "" }}
+      / Seri: {{ ticket.device.serial_no or "-" }}</p>
+    <p><strong>Teknisyen:</strong> {{ ticket.technician.full_name if ticket.technician else "Atanmadı" }}</p>
+    <p><strong>Öncelik:</strong> {{ "Acil" if ticket.priority == "acil" else "Normal" }}</p>
+    <p><strong>Tahmini teslim:</strong> {{ ticket.estimated_delivery.strftime('%d.%m.%Y') if ticket.estimated_delivery else "-" }}</p>
+    <p><strong>Garanti bitişi:</strong> {{ ticket.warranty_until.strftime('%d.%m.%Y') if ticket.warranty_until else "-" }}</p>
+  </div>
+  <p><strong>Şikayet:</strong> {{ ticket.complaint }}</p>
+  {% if ticket.intake_condition %}<p><strong>Teslim alınma durumu:</strong> {{ ticket.intake_condition }}</p>{% endif %}
+  {% if ticket.accessories %}<p><strong>Aksesuarlar:</strong> {{ ticket.accessories }}</p>{% endif %}
+</div>
+
+{% include "repair/_assign.html" ignore missing %}
+{% include "repair/_diagnosis.html" ignore missing %}
+{% include "repair/_status.html" ignore missing %}
+{% include "inventory/_ticket_parts.html" ignore missing %}
+{% include "billing/_ticket_billing.html" ignore missing %}
+{% include "repair/_notes.html" ignore missing %}
+
+<div class="card">
+  <h3>Durum Geçmişi</h3>
+  <ul class="timeline">
+    {% for h in ticket.history|reverse %}
+      <li>
+        <div class="tl-time">{{ h.changed_at.strftime('%d.%m.%Y %H:%M') }} - {{ h.user.full_name }}</div>
+        <div class="tl-body">{{ STATUS_LABELS.get(h.to_status, h.to_status) }}{% if h.note %}: {{ h.note }}{% endif %}</div>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

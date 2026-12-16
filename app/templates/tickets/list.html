@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pager, status_badge %}
+{% block title %}Servis Kayıtları - FixTrack{% endblock %}
+{% block content %}
+<h1 class="page-title">Servis Kayıtları</h1>
+<div class="toolbar">
+  <form method="get" class="search-form">
+    <input type="text" name="q" value="{{ q }}" placeholder="Kod, müşteri veya seri no ara...">
+    <select name="status">
+      <option value="">Tüm durumlar</option>
+      {% for s in statuses %}
+        <option value="{{ s }}" {{ 'selected' if s == status else '' }}>{{ STATUS_LABELS[s] }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-outline">Filtrele</button>
+  </form>
+  {% if current_user.role in ['admin', 'reception'] %}
+    <a href="{{ url_for('tickets.new_ticket') }}" class="btn btn-primary">+ Yeni Kayıt</a>
+  {% endif %}
+</div>
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>Kod</th><th>Müşteri</th><th>Cihaz</th><th>Durum</th><th>Teknisyen</th><th>Tahmini Teslim</th></tr>
+    </thead>
+    <tbody>
+      {% for t in pagination.items %}
+        <tr>
+          <td><a href="{{ url_for('tickets.ticket_detail', ticket_id=t.id) }}">{{ t.code }}</a>
+            {% if t.priority == 'acil' %}<span class="badge badge-red">Acil</span>{% endif %}</td>
+          <td>{{ t.customer.full_name }}</td>
+          <td>{{ t.device.brand or "" }} {{ t.device.model or "" }}</td>
+          <td>{{ status_badge(t.status) }}
+            {% if t.is_overdue %}<span class="badge badge-red">Gecikmiş</span>{% endif %}</td>
+          <td>{{ t.technician.full_name if t.technician else "-" }}</td>
+          <td>{{ t.estimated_delivery.strftime('%d.%m.%Y') if t.estimated_delivery else "-" }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="empty-state">Servis kaydı bulunamadı.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ pager(pagination, 'tickets.list_tickets', q=q, status=status) }}
+{% endblock %}
