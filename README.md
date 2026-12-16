@@ -99,11 +99,9 @@ Bu proje PolyForm Noncommercial 1.0.0 lisansı altındadır. Tam metin `LICENSE`
 - Kişisel kullanım, öğrenme, araştırma ve ders projeleri serbesttir.
 - Kodu inceleyebilir, değiştirebilir ve lisans metnini koruyarak paylaşabilirsiniz.
 - Ticari amaçla kullanım, satış veya ticari bir hizmetin parçası olarak sunma izne tabidir.
-- Telif hakkı sahibi projeyi ticari olarak kullanma hakkını saklı tutar.
+- Projeyi ticari olarak kullanma hakkı yalnızca telif hakkı sahibindedir.
 
 Ticari kullanım izni için depo sahibiyle GitHub üzerinden iletişime geçin.
-
-Bu lisans yaygın olarak kabul gören açık kaynak tanımına girmez, çünkü ticari kullanımı kısıtlar.
 
 ## Üçüncü taraf bileşenler
 
