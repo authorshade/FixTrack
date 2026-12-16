@@ -17,7 +17,7 @@ def _q(value):
 
 
 def calc_totals(ticket):
-    """BR6: toplam = işçilik + parça, KDV %20."""
+    """Toplam = işçilik + parça, KDV %20."""
     labor = _q(ticket.diagnosis.labor_cost) if ticket.diagnosis else _q(0)
     parts = _q(sum((line.line_total for line in ticket.parts), Decimal(0)))
     subtotal = labor + parts
@@ -59,7 +59,7 @@ def add_payment(invoice, amount, method, user):
 
 
 def deliver_ticket(ticket, user):
-    """BR7: ödenmemiş faturayla teslim yok; onarılan cihaza 90 gün garanti."""
+    """Ödenmemiş faturayla teslim yok; onarılan cihaza 90 gün garanti."""
     invoice = ticket.invoice
     if invoice is None or invoice.status != "odendi":
         raise ValueError("Teslim için fatura kesilmeli ve tamamen ödenmelidir.")

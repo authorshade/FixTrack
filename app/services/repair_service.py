@@ -28,7 +28,7 @@ def _money(value):
 
 
 def save_diagnosis(ticket, user, data):
-    """BR2: atanmış teknisyen olmadan teşhis yok."""
+    """Atanmış teknisyen olmadan teşhis yok."""
     if ticket.technician_id is None:
         raise ValueError("Önce teknisyen atanmalıdır.")
     if ticket.status != "teshis_bekliyor":

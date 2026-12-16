@@ -7,7 +7,7 @@ from app.utils.codes import next_code
 
 
 def open_ticket_for_serial(serial_no):
-    """BR10: aynı seri no ile açık servis kaydı varsa onu döndürür."""
+    """Aynı seri no ile açık servis kaydı varsa onu döndürür."""
     serial_no = (serial_no or "").strip()
     if not serial_no:
         return None

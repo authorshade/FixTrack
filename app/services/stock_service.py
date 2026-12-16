@@ -21,7 +21,7 @@ def add_stock(part, qty, user, note="", ticket=None):
 
 
 def consume(part, qty, ticket, user):
-    """BR4: stoktan düşer, yetersizse ValueError."""
+    """Stoktan düşer, yetersizse ValueError."""
     check_qty(qty)
     if part.stock_qty < qty:
         raise ValueError(

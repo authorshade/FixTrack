@@ -11,7 +11,7 @@ def _check_open(ticket):
 
 
 def use_part(ticket, part, qty, user):
-    """BR3: müşteri onayı olmadan parça kullanılamaz."""
+    """Müşteri onayı olmadan parça kullanılamaz."""
     _check_open(ticket)
     if ticket.customer_approval != "onaylandi":
         raise ValueError("Müşteri onayı olmadan parça kullanılamaz.")

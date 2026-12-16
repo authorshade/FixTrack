@@ -26,7 +26,7 @@ Projeyi hafif tutmak için yeni kütüphane eklemeden önce bir konu açıp tart
 - Şablonlarda satır içi `style` ve `script` kullanılmaz, çünkü güvenlik politikası buna izin vermez. Bunun yerine CSS sınıfı ve ayrı JavaScript dosyası kullanın.
 - Her POST formunda `{{ csrf_token() }}` bulunmalıdır.
 - Parola, gizli anahtar ve API anahtarı koda yazılmaz.
-- Yeni bir blueprint, `app/blueprints/__init__.py` dosyasında `<<BP>>` işaretli satırın üstüne kaydedilir.
+- Yeni bir blueprint, `app/blueprints/__init__.py` dosyasındaki `BLUEPRINTS` listesine eklenir.
 
 ## Göndermeden önce
 
